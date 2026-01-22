@@ -1,0 +1,20 @@
+[tool.poetry]
+name = "coursework-project-3"
+version = "1.0.0"
+description = "Проект по работе с вакансиями с HH.ru"
+authors = ["Getrom-reaccoon <GetromGleb@gmail.com>"]
+
+[tool.poetry.dependencies]
+python = "^3.8.1"
+requests = "^2.31.0"
+psycopg2-binary = "^2.9.7"
+python-dotenv = "^1.0.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.4.0"
+autopep8 = "^2.0.2"
+flake8 = "^6.1.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
