@@ -1,9 +1,10 @@
 import sys
 from pathlib import Path
+
 from src.api import HHAPI
 from src.db_manager import DBManager
-from src.utils import create_database, create_tables, save_data_to_database
 from src.user_interface import user_interaction
+from src.utils import create_database, create_tables, save_data_to_database
 
 current_dir = Path(__file__).parent
 src_dir = current_dir / "src"
@@ -27,7 +28,7 @@ def main():
         "МТС",
         "Kaspersky",
         "Авито",
-        "Ozon"
+        "Ozon",
     ]
 
     try:
@@ -47,12 +48,12 @@ def main():
         print("\nПолучение вакансий...")
         all_vacancies = []
         for employer in employers:
-            vacancies = hh_api.get_company_vacancies(employer['id'], employer['name'])
+            vacancies = hh_api.get_company_vacancies(employer["id"], employer["name"])
             all_vacancies.extend(vacancies)
 
-        print("\n" + "="*70)
+        print("\n" + "=" * 70)
         print(f"ПОЛУЧЕНО: {len(employers)} КОМПАНИЙ, {len(all_vacancies)} ВАКАНСИЙ")
-        print("="*70)
+        print("=" * 70)
 
         print("\n[2/5] СОЗДАНИЕ БАЗЫ ДАННЫХ")
         create_database()
@@ -64,14 +65,14 @@ def main():
         save_data_to_database(employers, all_vacancies)
 
         print("\n[5/5] ЗАПУСК ПОЛЬЗОВАТЕЛЬСКОГО ИНТЕРФЕЙСА")
-        print("="*70)
+        print("=" * 70)
 
         with DBManager() as db:
             user_interaction(db)
 
-        print("\n" + "="*70)
+        print("\n" + "=" * 70)
         print("ПРОГРАММА УСПЕШНО ЗАВЕРШЕНА!")
-        print("="*70)
+        print("=" * 70)
 
         return 0
 
@@ -82,6 +83,7 @@ def main():
     except Exception as e:
         print(f"\nКРИТИЧЕСКАЯ ОШИБКА: {e}")
         import traceback
+
         traceback.print_exc()
         return 1
 

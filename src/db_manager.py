@@ -1,6 +1,7 @@
-import psycopg2
-from typing import List, Dict, Any
 import os
+from typing import Any, Dict, List
+
+import psycopg2
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -12,11 +13,11 @@ class DBManager:
     def __init__(self, dbname=None, user=None, password=None, host=None, port=None):
         """Инициализация подключения к БД."""
         self.conn = psycopg2.connect(
-            dbname=dbname or os.getenv('DB_NAME', 'hh_vacancies'),
-            user=user or os.getenv('DB_USER', 'postgres'),
-            password=password or os.getenv('DB_PASSWORD', 'postgres'),
-            host=host or os.getenv('DB_HOST', 'localhost'),
-            port=port or os.getenv('DB_PORT', '5432')
+            dbname=dbname or os.getenv("DB_NAME", "hh_vacancies"),
+            user=user or os.getenv("DB_USER", "postgres"),
+            password=password or os.getenv("DB_PASSWORD", "postgres"),
+            host=host or os.getenv("DB_HOST", "localhost"),
+            port=port or os.getenv("DB_PORT", "5432"),
         )
         self.conn.autocommit = True
 
@@ -40,20 +41,19 @@ class DBManager:
         """
         try:
             with self.conn.cursor() as cursor:
-                cursor.execute("""
+                cursor.execute(
+                    """
                     SELECT e.name, COUNT(v.id) as vacancy_count
                     FROM employers e
                     LEFT JOIN vacancies v ON e.id = v.employer_id
                     GROUP BY e.id, e.name
                     ORDER BY vacancy_count DESC
-                """)
+                    """
+                )
 
                 results = []
                 for row in cursor.fetchall():
-                    results.append({
-                        'company': row[0],
-                        'vacancies_count': row[1]
-                    })
+                    results.append({"company": row[0], "vacancies_count": row[1]})
 
                 return results
 
@@ -70,13 +70,15 @@ class DBManager:
         """
         try:
             with self.conn.cursor() as cursor:
-                cursor.execute("""
+                cursor.execute(
+                    """
                     SELECT e.name as company_name, v.name as vacancy_name,
                            v.salary_from, v.salary_to, v.salary_avg, v.url
                     FROM vacancies v
                     JOIN employers e ON v.employer_id = e.id
                     ORDER BY v.salary_avg DESC NULLS LAST
-                """)
+                    """
+                )
 
                 results = []
                 for row in cursor.fetchall():
@@ -90,12 +92,14 @@ class DBManager:
                     else:
                         salary_info = "не указана"
 
-                    results.append({
-                        'company': row[0],
-                        'vacancy': row[1],
-                        'salary': salary_info,
-                        'url': row[5]
-                    })
+                    results.append(
+                        {
+                            "company": row[0],
+                            "vacancy": row[1],
+                            "salary": salary_info,
+                            "url": row[5],
+                        }
+                    )
 
                 return results
 
@@ -108,15 +112,17 @@ class DBManager:
         Получает среднюю зарплату по всем вакансиям.
 
         Returns:
-            Средняя зарплата
+        Средняя зарплата
         """
         try:
             with self.conn.cursor() as cursor:
-                cursor.execute("""
-                    SELECT AVG(salary_avg) 
-                    FROM vacancies 
+                cursor.execute(
+                    """
+                    SELECT AVG(salary_avg)
+                    FROM vacancies
                     WHERE salary_avg IS NOT NULL AND salary_avg > 0
-                """)
+                    """
+                )
 
                 result = cursor.fetchone()
                 if result and result[0]:
@@ -138,22 +144,27 @@ class DBManager:
 
         try:
             with self.conn.cursor() as cursor:
-                cursor.execute("""
+                cursor.execute(
+                    """
                     SELECT e.name, v.name, v.salary_avg, v.url
                     FROM vacancies v
                     JOIN employers e ON v.employer_id = e.id
                     WHERE v.salary_avg > %s
                     ORDER BY v.salary_avg DESC
-                """, (avg_salary,))
+                    """,
+                    (avg_salary,),
+                )
 
                 results = []
                 for row in cursor.fetchall():
-                    results.append({
-                        'company': row[0],
-                        'vacancy': row[1],
-                        'salary_avg': row[2],
-                        'url': row[3]
-                    })
+                    results.append(
+                        {
+                            "company": row[0],
+                            "vacancy": row[1],
+                            "salary_avg": row[2],
+                            "url": row[3],
+                        }
+                    )
 
                 return results
 
@@ -173,22 +184,27 @@ class DBManager:
         """
         try:
             with self.conn.cursor() as cursor:
-                cursor.execute("""
+                cursor.execute(
+                    """
                     SELECT e.name, v.name, v.salary_avg, v.url
                     FROM vacancies v
                     JOIN employers e ON v.employer_id = e.id
                     WHERE LOWER(v.name) LIKE %s
                     ORDER BY v.salary_avg DESC NULLS LAST
-                """, (f'%{keyword.lower()}%',))
+                    """,
+                    (f"%{keyword.lower()}%",),
+                )
 
                 results = []
                 for row in cursor.fetchall():
-                    results.append({
-                        'company': row[0],
-                        'vacancy': row[1],
-                        'salary_avg': row[2],
-                        'url': row[3]
-                    })
+                    results.append(
+                        {
+                            "company": row[0],
+                            "vacancy": row[1],
+                            "salary_avg": row[2],
+                            "url": row[3],
+                        }
+                    )
 
                 return results
 

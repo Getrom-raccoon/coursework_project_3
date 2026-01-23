@@ -1,4 +1,5 @@
 import pytest
+
 from src.db_manager import DBManager
 
 
@@ -16,8 +17,8 @@ class TestDBManager:
 
         assert len(companies) == 2
         for company in companies:
-            assert 'company' in company
-            assert 'vacancies_count' in company
+            assert "company" in company
+            assert "vacancies_count" in company
 
     def test_get_all_vacancies(self, test_db_with_data):
         """Тест получения всех вакансий."""
@@ -26,10 +27,10 @@ class TestDBManager:
 
         assert len(vacancies) == 3
         for vacancy in vacancies:
-            assert 'company' in vacancy
-            assert 'vacancy' in vacancy
-            assert 'salary' in vacancy
-            assert 'url' in vacancy
+            assert "company" in vacancy
+            assert "vacancy" in vacancy
+            assert "salary" in vacancy
+            assert "url" in vacancy
 
     def test_get_avg_salary(self, test_db_with_data):
         """Тест расчета средней зарплаты."""
@@ -46,7 +47,7 @@ class TestDBManager:
         avg_salary = db_manager.get_avg_salary()
 
         for vacancy in vacancies:
-            assert vacancy['salary_avg'] > avg_salary
+            assert vacancy["salary_avg"] > avg_salary
 
         print(f"Средняя зарплата: {avg_salary}")
         print(f"Вакансий выше средней: {len(vacancies)}")
@@ -59,21 +60,21 @@ class TestDBManager:
         """Тест поиска вакансий по ключевому слову."""
         db_manager = test_db_with_data
 
-        vacancies = db_manager.get_vacancies_with_keyword('Python')
+        vacancies = db_manager.get_vacancies_with_keyword("Python")
         assert len(vacancies) == 1
-        assert vacancies[0]['vacancy'] == 'Python разработчик'
+        assert vacancies[0]["vacancy"] == "Python разработчик"
 
-        vacancies = db_manager.get_vacancies_with_keyword('разработчик')
+        vacancies = db_manager.get_vacancies_with_keyword("разработчик")
         assert len(vacancies) == 2
 
     def test_get_vacancies_with_keyword_case_insensitive(self, test_db_with_data):
         """Тест поиска вакансий без учета регистра."""
         db_manager = test_db_with_data
 
-        vacancies = db_manager.get_vacancies_with_keyword('python')
+        vacancies = db_manager.get_vacancies_with_keyword("python")
         assert len(vacancies) == 1
 
-        vacancies = db_manager.get_vacancies_with_keyword('PYTHON')
+        vacancies = db_manager.get_vacancies_with_keyword("PYTHON")
         assert len(vacancies) == 1
 
     def test_close_connection(self, test_db_manager):
@@ -87,10 +88,7 @@ class TestDBManager:
         """Тест работы контекстного менеджера."""
         try:
             with DBManager(
-                host="localhost",
-                dbname="postgres",
-                user="postgres",
-                password="12345"
+                host="localhost", dbname="postgres", user="postgres", password="12345"
             ) as db:
                 assert db.conn is not None
                 assert db.conn.closed == 0

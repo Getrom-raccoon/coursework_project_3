@@ -1,16 +1,19 @@
-import pytest
-import psycopg2
-from src.db_manager import DBManager
 import os
 import time
 
-DB_PASSWORD = os.getenv('DB_PASSWORD', '12345')
+import psycopg2
+import pytest
+
+from src.db_manager import DBManager
+
+DB_PASSWORD = os.getenv("DB_PASSWORD", "12345")
 
 
 @pytest.fixture
 def test_db_manager():
     """Фикстура для создания менеджера БД для тестов."""
     import uuid
+
     db_name = f"test_vacancies_{uuid.uuid4().hex[:8]}"
 
     try:
@@ -19,17 +22,19 @@ def test_db_manager():
             dbname="postgres",
             user="postgres",
             password=DB_PASSWORD,
-            port=5432
+            port=5432,
         )
         conn.autocommit = True
         cursor = conn.cursor()
 
-        cursor.execute(f"""
+        cursor.execute(
+            f"""
             SELECT pg_terminate_backend(pg_stat_activity.pid)
             FROM pg_stat_activity
             WHERE pg_stat_activity.datname = '{db_name}'
             AND pid <> pg_backend_pid();
-        """)
+        """
+        )
 
         cursor.execute(f"DROP DATABASE IF EXISTS {db_name}")
         cursor.execute(f"CREATE DATABASE {db_name}")
@@ -41,7 +46,7 @@ def test_db_manager():
             dbname=db_name,
             user="postgres",
             password=DB_PASSWORD,
-            port=5432
+            port=5432,
         )
 
         yield db
@@ -55,17 +60,19 @@ def test_db_manager():
             dbname="postgres",
             user="postgres",
             password=DB_PASSWORD,
-            port=5432
+            port=5432,
         )
         conn.autocommit = True
         cursor = conn.cursor()
 
-        cursor.execute(f"""
+        cursor.execute(
+            f"""
             SELECT pg_terminate_backend(pg_stat_activity.pid)
             FROM pg_stat_activity
             WHERE pg_stat_activity.datname = '{db_name}'
             AND pid <> pg_backend_pid();
-        """)
+        """
+        )
 
         cursor.execute(f"DROP DATABASE IF EXISTS {db_name}")
         cursor.close()
@@ -82,16 +89,19 @@ def test_db_with_data(test_db_manager):
         test_db_manager.conn.autocommit = True
         cursor = test_db_manager.conn.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             CREATE TABLE IF NOT EXISTS employers (
                 id VARCHAR(20) PRIMARY KEY,
                 name VARCHAR(100) NOT NULL,
                 url TEXT,
                 open_vacancies INTEGER
             )
-        """)
+        """
+        )
 
-        cursor.execute("""
+        cursor.execute(
+            """
             CREATE TABLE IF NOT EXISTS vacancies (
                 id VARCHAR(20) PRIMARY KEY,
                 employer_id VARCHAR(20) REFERENCES employers(id),
@@ -103,25 +113,34 @@ def test_db_with_data(test_db_manager):
                 requirements TEXT,
                 url TEXT
             )
-        """)
+        """
+        )
 
-        cursor.execute("""
-            INSERT INTO employers (id, name, url, open_vacancies) 
-            VALUES 
+        cursor.execute(
+            """
+            INSERT INTO employers (id, name, url, open_vacancies)
+            VALUES
                 ('12345', 'Тестовая Компания', 'https://hh.ru/employer/12345', 10),
                 ('54321', 'Другая Компания', 'https://hh.ru/employer/54321', 5)
             ON CONFLICT (id) DO NOTHING
-        """)
+        """
+        )
 
-        cursor.execute("""
-            INSERT INTO vacancies (id, employer_id, name, salary_from, salary_to, salary_avg, currency, requirements, url)
-            VALUES 
-                ('101', '12345', 'Тестовая вакансия 1', 100000, 150000, 125000, 'RUR', 'Требования 1', 'https://hh.ru/vacancy/101'),
-                ('102', '12345', 'Python разработчик', 200000, 300000, 250000, 'RUR', 'Python, Django, Flask', 'https://hh.ru/vacancy/102'),
-                ('103', '54321', 'Java разработчик', 150000, 250000, 200000, 'RUR', 'Java, Spring', 'https://hh.ru/vacancy/103')
-            ON CONFLICT (id) DO NOTHING
-        """)
-
+        cursor.execute(
+            """
+            CREATE TABLE vacancies (
+                id VARCHAR(50) PRIMARY KEY,
+                name VARCHAR(500) NOT NULL,
+                url VARCHAR(500),
+                salary_from INTEGER,
+                salary_to INTEGER,
+                salary_avg NUMERIC(10, 2),
+                employer_id VARCHAR(50) NOT NULL,
+                requirements TEXT,
+                FOREIGN KEY (employer_id) REFERENCES employers(id) ON DELETE CASCADE
+            )
+            """
+        )
         cursor.close()
         return test_db_manager
     except Exception as e:
