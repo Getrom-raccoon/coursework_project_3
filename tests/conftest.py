@@ -145,3 +145,4 @@ def test_db_with_data(test_db_manager):
         return test_db_manager
     except Exception as e:
         pytest.skip(f"Не удалось заполнить БД данными: {e}")
+

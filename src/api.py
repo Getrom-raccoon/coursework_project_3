@@ -118,3 +118,4 @@ class HHAPI:
             page += 1
 
         return vacancies
+

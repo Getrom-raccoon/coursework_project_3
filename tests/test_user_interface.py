@@ -142,3 +142,4 @@ class TestUserInterface:
             pass
 
         mock_db.get_vacancies_with_keyword.assert_not_called()
+

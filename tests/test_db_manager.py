@@ -94,3 +94,4 @@ class TestDBManager:
                 assert db.conn.closed == 0
         except Exception as e:
             pytest.skip(f"Не удалось подключиться к БД: {e}")
+

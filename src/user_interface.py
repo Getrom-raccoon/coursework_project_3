@@ -118,3 +118,4 @@ def user_interaction(db_manager: DBManager) -> None:
 
         if choice in ["1", "2", "3", "4", "5"]:
             input("\nНажмите Enter для продолжения...")
+

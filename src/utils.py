@@ -168,3 +168,4 @@ def save_data_to_database(
     except Exception as e:
         print(f"Ошибка при сохранении данных: {e}")
         raise
+

@@ -255,3 +255,4 @@ class TestUtils:
             f"Данные сохранены в тестовую БД: {len(employers)} компаний, {len(vacancies)} вакансий"
         )
         cursor.close()
+
