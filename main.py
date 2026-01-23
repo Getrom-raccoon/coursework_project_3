@@ -1,21 +1,13 @@
 import sys
-import os
 from pathlib import Path
+from src.api import HHAPI
+from src.db_manager import DBManager
+from src.utils import create_database, create_tables, save_data_to_database
+from src.user_interface import user_interaction
 
 current_dir = Path(__file__).parent
 src_dir = current_dir / "src"
 sys.path.append(str(src_dir))
-
-try:
-    from src.api import HHAPI
-    from src.db_manager import DBManager
-    from src.utils import create_database, create_tables, save_data_to_database
-    from src.user_interface import user_interaction
-except ImportError:
-    from api import HHAPI
-    from db_manager import DBManager
-    from utils import create_database, create_tables, save_data_to_database
-    from user_interface import user_interaction
 
 
 def main():

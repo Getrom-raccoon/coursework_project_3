@@ -1,5 +1,4 @@
-from typing import Optional
-from db_manager import DBManager
+from src.db_manager import DBManager
 
 
 def user_interaction(db_manager: DBManager) -> None:

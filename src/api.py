@@ -65,73 +65,54 @@ class HHAPI:
 
         return companies
 
-    def get_company_vacancies(self, company_id: str, company_name: str) -> List[Dict[str, Any]]:
-        """
-        Получает вакансии компании.
-
-        Returns:
-            Список вакансий компании
-        """
+    def get_company_vacancies(self, employer_id, company_name):
         vacancies = []
         page = 0
-        max_pages = 2
+        while True:
+            params = {
+                'employer_id': employer_id,
+                'page': page,
+                'per_page': 100
+            }
+            response = self.session.get('https://api.hh.ru/vacancies', params=params)
+            if response.status_code != 200:
+                print(f"Ошибка при получении вакансий: {response.status_code}")
+                break
 
-        try:
-            while page < max_pages:
-                params = {
-                    'employer_id': company_id,
-                    'per_page': 50,
-                    'page': page,
-                    'area': 113,
-                    'only_with_salary': True
-                }
+            data = response.json()
+            items = data.get('items', [])
+            if not items:
+                break
 
-                response = self.session.get(
-                    'https://api.hh.ru/vacancies',
-                    params=params,
-                    timeout=10
-                )
+            for item in items:
+                salary_data = item.get('salary')
+                if salary_data:
+                    salary_from = salary_data.get('from')
+                    salary_to = salary_data.get('to')
+                    # Нормализация
+                    if salary_from is None:
+                        salary_from = salary_to
+                    if salary_to is None:
+                        salary_to = salary_from
+                    salary_avg = (salary_from + salary_to) // 2 if salary_from and salary_to else None
+                else:
+                    salary_from = salary_to = salary_avg = None
 
-                if response.status_code != 200:
-                    break
+                vacancies.append({
+                    'employer_id': employer_id,
+                    'id': item['id'],
+                    'name': item['name'],
+                    'requirements': item.get('snippet', {}).get('requirement', ''),
+                    'salary_from': salary_from,
+                    'salary_to': salary_to,
+                    'salary_avg': salary_avg,
+                    'url': item['alternate_url']
+                })
 
-                data = response.json()
-                items = data.get('items', [])
-
-                if not items:
-                    break
-
-                for item in items:
-                    salary = item.get('salary', {})
-                    salary_from = salary.get('from')
-                    salary_to = salary.get('to')
-
-                    avg_salary = None
-                    if salary_from and salary_to:
-                        avg_salary = (salary_from + salary_to) / 2
-                    elif salary_from:
-                        avg_salary = salary_from
-                    elif salary_to:
-                        avg_salary = salary_to
-
-                    vacancy = {
-                        'id': str(item['id']),
-                        'name': item.get('name', ''),
-                        'url': item.get('alternate_url', ''),
-                        'salary_from': salary_from,
-                        'salary_to': salary_to,
-                        'salary_avg': avg_salary,
-                        'employer_id': company_id,
-                        'requirements': item.get('snippet', {}).get('requirement', '')[:300]
-                    }
-                    vacancies.append(vacancy)
-
-                page += 1
-                time.sleep(0.2)
-
-            print(f"Получено вакансий: {len(vacancies)}")
-
-        except Exception as e:
-            print(f"Ошибка при получении вакансий: {e}")
+            # Проверка завершения пагинации
+            pages = data.get('pages', 1)
+            if page >= pages - 1:
+                break
+            page += 1
 
         return vacancies

@@ -9,14 +9,14 @@ load_dotenv()
 class DBManager:
     """Класс для управления базой данных вакансий."""
 
-    def __init__(self):
+    def __init__(self, dbname=None, user=None, password=None, host=None, port=None):
         """Инициализация подключения к БД."""
         self.conn = psycopg2.connect(
-            dbname=os.getenv('DB_NAME', 'hh_vacancies'),
-            user=os.getenv('DB_USER', 'postgres'),
-            password=os.getenv('DB_PASSWORD', 'postgres'),
-            host=os.getenv('DB_HOST', 'localhost'),
-            port=os.getenv('DB_PORT', '5432')
+            dbname=dbname or os.getenv('DB_NAME', 'hh_vacancies'),
+            user=user or os.getenv('DB_USER', 'postgres'),
+            password=password or os.getenv('DB_PASSWORD', 'postgres'),
+            host=host or os.getenv('DB_HOST', 'localhost'),
+            port=port or os.getenv('DB_PORT', '5432')
         )
         self.conn.autocommit = True
 
