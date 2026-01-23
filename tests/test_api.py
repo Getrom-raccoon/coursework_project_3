@@ -131,4 +131,3 @@ class TestHHAPI:
         vacancies = api.get_company_vacancies("12345", "Тестовая Компания")
 
         assert len(vacancies) == 0
-

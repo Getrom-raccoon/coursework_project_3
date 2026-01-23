@@ -211,4 +211,3 @@ class DBManager:
         except Exception as e:
             print(f"Ошибка при поиске по ключевому слову: {e}")
             return []
-
